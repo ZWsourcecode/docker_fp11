@@ -279,11 +279,11 @@ if file_day == 1:
 # try to read the noaa co2 trend online, if NOAA server is down or can not read the data, use the local data instead
 try:
     co2_global=pd.read_csv(url_noaa_co2_mm_gl,header=None,
-                     names=['year','month', 'decimal', 'average','average_unc','trend','trend_unc'], skiprows=40,delimiter=r"\s+")
+                     names=['year','month', 'decimal', 'average','average_unc','trend','trend_unc'], comment='#',delimiter=r"\s+")
 except:
     print("Can not read the co2 file remotely, use local file instead")
     co2_global=pd.read_csv(IN_PATH + "co2_mm_gl.txt",header=None,
-                     names=['year','month', 'decimal', 'average','average_unc','trend','trend_unc'], skiprows=40,delimiter=r"\s+")
+                     names=['year','month', 'decimal', 'average','average_unc','trend','trend_unc'], comment='#',delimiter=r"\s+")
 
 # Radiocarbon (14CO2) emissions from nuclear facilities in 2020
 # The data is derived from the European Commission RAdioactive Discharges Database(RADD, Zazzeri et al. (2018)).
