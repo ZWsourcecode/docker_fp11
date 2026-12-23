@@ -539,8 +539,14 @@ subroutine gridcheck_ecmwf
     ! Identify how many precip fields are available per input time step 
     if (is6 .eq. 142 .or. is6 .eq. 143) then ! PRECIPITATION
       pcount=pcount+1
-      lstep(istep)=.true.
-      ipf=istep+1
+      ! Forecast fields carry the forecast step as stepRange (e.g. 15):
+      ! only steps 0-2 mark additional precip fields
+      if (istep.ge.0 .and. istep.le.2) then
+        lstep(istep)=.true.
+        ipf=istep+1
+      else
+        ipf=1
+      endif
       if (pcount .gt. 2) then ! additional precip field found
         if (numpf .eq. 1) then
           write(*,*) '*** ERROR: additional precip fields available        ***'
@@ -2063,7 +2069,14 @@ subroutine readwind_ecmwf(indj,n,uuh,vvh,wwh)
   ! AT stepRange is used to identify additional precip fields
   call grib_get_int(igrib(ii),'stepRange',istep,iret)
   call grib_check(iret,thisSubr,gribErrorMsg)
-  ipf=istep+1
+  ! Fields taken from forecasts carry the forecast step (e.g. 15) as stepRange,
+  ! which would index past the numpf precip slots and overwrite other memory.
+  ! Treat those as the regular precipitation field.
+  if (istep.ge.0 .and. istep.lt.numpf) then
+    ipf=istep+1
+  else
+    ipf=1
+  endif
 
   if (gribVer.eq.1) then ! GRIB Edition 1
 
@@ -3593,7 +3606,13 @@ subroutine readwind_nest(indj,n,uuhn,vvhn,wwhn)
       ! AT stepRange is used to identify additional precip fields
       call grib_get_int(igrib,'stepRange',istep,iret)
       call grib_check(iret,thisSubr,gribErrorMsg)
-      ipf=istep+1
+      ! Forecast fields carry the forecast step as stepRange: keep the
+      ! precip slot inside 1..numpf (see readwind_ecmwf)
+      if (istep.ge.0 .and. istep.lt.numpf) then
+        ipf=istep+1
+      else
+        ipf=1
+      endif
 
       if (gribVer.eq.1) then ! GRIB Edition 1
 
